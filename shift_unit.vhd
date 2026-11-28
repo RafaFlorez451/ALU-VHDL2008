@@ -1,9 +1,3 @@
--- ============================================================
--- Módulo 5: Unidad de desplazamiento lógico (una posición)
---   dir = 0 -> SHL: Y = A(6..0) & '0'   entra 0 en Y(0), se descarta A(7)
---   dir = 1 -> SHR: Y = '0' & A(7..1)   entra 0 en Y(7), se descarta A(0)
--- Es solo recableado + un multiplexor 2:1; no hay compuertas de cálculo.
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
