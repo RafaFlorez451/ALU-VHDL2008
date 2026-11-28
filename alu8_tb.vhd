@@ -1,13 +1,3 @@
--- ============================================================
--- Banco de pruebas de ALU8 (VHDL-2008, ejecutar con GHDL)
---   Parte 1: 18 pruebas de aceptación de la guía
---   Parte 2: 25 casos propios (límites aritméticos, lógica,
---            desplazamientos, comparaciones y reservados)
---   Parte 3: verificación exhaustiva: 256 x 256 x 16 OP
---            = 1 048 576 combinaciones (incluye las 4 reservadas)
---            contra un modelo de referencia independiente.
--- Todas las comprobaciones usan aserciones.
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -22,16 +12,14 @@ architecture sim of alu8_tb is
   signal OP         : std_logic_vector(3 downto 0) := (others => '0');
   signal Z, N, C, V : std_logic;
 
-  -- Un caso dirigido: entradas y resultado esperado (flags en orden Z N C V)
   type caso_t is record
     a, b : std_logic_vector(7 downto 0);
     op   : std_logic_vector(3 downto 0);
     y    : std_logic_vector(7 downto 0);
-    zncv : std_logic_vector(3 downto 0);  -- Z N C V
+    zncv : std_logic_vector(3 downto 0);
   end record;
   type tabla_t is array (natural range <>) of caso_t;
 
-  -- Parte 1: tabla de la sección 9 de la guía
   constant ACEPTACION : tabla_t := (
     ("00000011", "00000010", "0000", "00000101", "0000"),
     ("11111111", "00000001", "0000", "00000000", "1010"),
@@ -53,45 +41,43 @@ architecture sim of alu8_tb is
     ("00000000", "00000000", "1100", "00000000", "1000")
   );
 
-  -- Parte 2: casos propios
   constant PROPIOS : tabla_t := (
-    -- Límites aritméticos
-    (x"80", x"80", "0000", x"00", "1011"),  -- ADD -128+-128: carry, overflow negativo, cero
-    (x"40", x"40", "0000", x"80", "0101"),  -- ADD 64+64: overflow positivo
-    (x"FF", x"FF", "0000", x"FE", "0110"),  -- ADD 255+255: carry sin overflow
-    (x"7F", x"80", "0000", x"FF", "0100"),  -- ADD 127+(-128) = -1: ni carry ni overflow
-    (x"80", x"01", "0001", x"7F", "0011"),  -- SUB -128-1: overflow, sin préstamo
-    (x"7F", x"FF", "0001", x"80", "0101"),  -- SUB 127-(-1)=128: overflow, con préstamo
-    (x"05", x"05", "0001", x"00", "1010"),  -- SUB A=B: cero, C=1 (A>=B)
-    (x"00", x"80", "0001", x"80", "0101"),  -- SUB 0-(-128): overflow, préstamo
-    (x"80", x"00", "0010", x"81", "0100"),  -- INC -128 -> -127
-    (x"01", x"00", "0011", x"00", "1010"),  -- DEC 1 -> 0: cero, sin préstamo
-    (x"FF", x"00", "0011", x"FE", "0110"),  -- DEC 255 -> 254
-    -- Lógica y desplazamientos
-    (x"FF", x"00", "0100", x"00", "1000"),  -- AND con 0 borra todo
-    (x"FF", x"FF", "0110", x"00", "1000"),  -- XOR consigo mismo = 0
-    (x"FF", x"00", "0111", x"00", "1000"),  -- NOT 11111111
-    (x"80", x"00", "1000", x"00", "1000"),  -- SHL descarta el MSB; C sigue en 0
-    (x"01", x"00", "1001", x"00", "1000"),  -- SHR descarta el LSB
-    (x"7F", x"00", "1000", x"FE", "0100"),  -- SHL deja N=1
-    -- Comparaciones (sin signo) y reservados
-    (x"00", x"00", "1010", x"01", "0000"),  -- EQ 0 = 0
-    (x"12", x"13", "1010", x"00", "1000"),  -- EQ difieren solo en el LSB
-    (x"80", x"7F", "1011", x"01", "0000"),  -- GT 128 > 127 (sin signo)
-    (x"7F", x"7F", "1011", x"00", "1000"),  -- GT iguales -> 0
-    (x"00", x"FF", "1011", x"00", "1000"),  -- GT 0 > 255 -> 0
-    (x"FF", x"FF", "1101", x"00", "1000"),  -- reservado 1101
-    (x"AA", x"55", "1110", x"00", "1000"),  -- reservado 1110
-    (x"80", x"80", "1111", x"00", "1000")   -- reservado 1111
+
+    (x"80", x"80", "0000", x"00", "1011"),
+    (x"40", x"40", "0000", x"80", "0101"),
+    (x"FF", x"FF", "0000", x"FE", "0110"),
+    (x"7F", x"80", "0000", x"FF", "0100"), 
+    (x"80", x"01", "0001", x"7F", "0011"),
+    (x"7F", x"FF", "0001", x"80", "0101"),
+    (x"05", x"05", "0001", x"00", "1010"),
+    (x"00", x"80", "0001", x"80", "0101"),
+    (x"80", x"00", "0010", x"81", "0100"),
+    (x"01", x"00", "0011", x"00", "1010"),
+    (x"FF", x"00", "0011", x"FE", "0110"),
+
+    (x"FF", x"00", "0100", x"00", "1000"),
+    (x"FF", x"FF", "0110", x"00", "1000"),
+    (x"FF", x"00", "0111", x"00", "1000"),
+    (x"80", x"00", "1000", x"00", "1000"),
+    (x"01", x"00", "1001", x"00", "1000"),
+    (x"7F", x"00", "1000", x"FE", "0100"),
+
+    (x"00", x"00", "1010", x"01", "0000"),
+    (x"12", x"13", "1010", x"00", "1000"),
+    (x"80", x"7F", "1011", x"01", "0000"),
+    (x"7F", x"7F", "1011", x"00", "1000"),
+    (x"00", x"FF", "1011", x"00", "1000"),
+    (x"FF", x"FF", "1101", x"00", "1000"),
+    (x"AA", x"55", "1110", x"00", "1000"),
+    (x"80", x"80", "1111", x"00", "1000")
   );
 
-  -- Modelo de referencia (conductual, independiente del hardware)
   procedure modelo (pa, pb : in  std_logic_vector(7 downto 0);
                     pop  : in  std_logic_vector(3 downto 0);
                     py   : out std_logic_vector(7 downto 0);
                     zncv : out std_logic_vector(3 downto 0)) is
-    variable ua, ub   : integer;   -- sin signo 0..255
-    variable sa, sb   : integer;   -- con signo -128..127
+    variable ua, ub   : integer;
+    variable sa, sb   : integer;
     variable res, sr  : integer;
     variable cc, vv   : std_logic := '0';
     variable yy       : std_logic_vector(7 downto 0);
@@ -186,7 +172,6 @@ begin
     end procedure;
 
   begin
-    -- Validar que el modelo de referencia coincide con la tabla de la guía
     for i in ACEPTACION'range loop
       modelo(ACEPTACION(i).a, ACEPTACION(i).b, ACEPTACION(i).op, y_ref, f_ref);
       assert y_ref = ACEPTACION(i).y and f_ref = ACEPTACION(i).zncv
@@ -197,7 +182,6 @@ begin
     ejecutar_tabla("PARTE 1 - Pruebas de aceptacion de la guia (18)", ACEPTACION);
     ejecutar_tabla("PARTE 2 - Casos propios (25)", PROPIOS);
 
-    -- Parte 3: exhaustiva
     write(l, string'("")); writeline(output, l);
     write(l, string'("PARTE 3 - Verificacion exhaustiva 256 x 256 x 16 ..."));
     writeline(output, l);
