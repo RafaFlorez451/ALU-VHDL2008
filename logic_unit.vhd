@@ -1,11 +1,3 @@
--- ============================================================
--- Módulo 4: Unidad lógica bit a bit
---   op2 | Operación
---   00  | A AND B
---   01  | A OR  B
---   10  | A XOR B
---   11  | NOT A     (B no interviene)
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
@@ -19,7 +11,6 @@ end entity logic_unit;
 
 architecture rtl of logic_unit is
 begin
-  -- Multiplexor 4:1 de 8 bits
   with op2 select
     r <= a and b when "00",
          a or  b when "01",
